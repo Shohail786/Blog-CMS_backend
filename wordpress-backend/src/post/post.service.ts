@@ -1,0 +1,37 @@
+import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Post } from './post.entity';
+import { CreatePostDto } from './dto/create-post.dto';
+import { User } from '../user/user.entity';
+
+@Injectable()
+export class PostService {
+  constructor(
+    @InjectRepository(Post) private postRepo: Repository<Post>,
+    @InjectRepository(User) private userRepo: Repository<User>,
+  ) {}
+
+  async create(dto: CreatePostDto): Promise<Post> {
+    const author = await this.userRepo.findOne({
+      where: { id: +dto.authorId },
+    });
+    if (!author) {
+      throw new Error(`Author with id ${dto.authorId} not found`);
+    }
+
+    const post = this.postRepo.create({ ...dto, author });
+    return this.postRepo.save(post);
+  }
+
+  findAll(): Promise<Post[]> {
+    return this.postRepo.find({ relations: ['author'] });
+  }
+
+  findOne(id: number): Promise<Post> {
+    return this.postRepo.findOneOrFail({
+      where: { id },
+      relations: ['author'],
+    });
+  }
+}
