@@ -1,4 +1,11 @@
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  DeleteDateColumn,
+} from 'typeorm';
 import { UserRole, UserStatus } from './enums';
 import { Exclude } from 'class-transformer';
 
@@ -33,4 +40,13 @@ export class RegisterUserEntity {
     default: UserStatus.INACTIVE,
   })
   status: UserStatus;
+
+  @CreateDateColumn()
+  created_at: Date;
+
+  @UpdateDateColumn()
+  updated_at: Date;
+
+  @DeleteDateColumn()
+  deleted_at?: Date; // null until deleted
 }
