@@ -1,18 +1,38 @@
-import { Controller, Get, Param, Body, Post } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  Body,
+  Post,
+  Put,
+  Delete,
+  Patch,
+  UseGuards,
+  Request,
+} from '@nestjs/common';
+import { JwtAuthGuard } from './jwt.guard';
 import { AuthService } from './auth.service';
 import { RegisterUserEntity } from './auth.entity';
 import { RegisterUserDto } from './dto/create-auth.dto';
+import { UpdateUserDto } from './dto/update-auth.dto';
+import { UpdateStatusDto } from './dto/update-status-auth.dto';
+import { UpdateRoleDto } from './dto/update-role-auth.dto';
+import { RolesGuard } from './roles.guard';
+import { UserRole } from './enums';
+import { Roles } from './roles.decorator';
+import { ForgotPasswordDto } from './dto/forget-password.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  @Get()
+  @Get('users')
   getAllUser(): Promise<RegisterUserEntity[]> {
     return this.authService.findAll();
   }
 
-  @Get(':email')
+  @Get('users/:email')
   getUserByEmail(
     @Param('email') email: string,
   ): Promise<RegisterUserEntity | null> {
@@ -20,8 +40,72 @@ export class AuthController {
     return this.authService.findByEmail(email);
   }
 
+  @Put('users/:id')
+  editUser(
+    @Param('id') id: string,
+    @Body() dto: UpdateUserDto,
+  ): Promise<string> {
+    return this.authService.updateUser(id, dto);
+  }
+
+  @Patch('users/:id/status')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.REVIEWER)
+  editStatus(
+    @Param('id') id: string,
+    @Body() dto: UpdateStatusDto,
+  ): Promise<string> {
+    return this.authService.updateStatus(id, dto.status);
+  }
+
+  @Patch('users/:id/role')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.REVIEWER)
+  editRole(
+    @Param('id') id: string,
+    @Body() dto: UpdateRoleDto,
+  ): Promise<string> {
+    return this.authService.updateRole(id, dto.role);
+  }
+
+  @Delete('users/:id')
+  removeUser(@Param('id') id: string): Promise<string> {
+    return this.authService.deleteUser(id);
+  }
+
   @Post()
-  createUser(@Body() dto: RegisterUserDto): Promise<RegisterUserEntity> {
-    return this.authService.create(dto);
+  addUser(@Body() dto: RegisterUserDto): Promise<RegisterUserEntity> {
+    return this.authService.createUser(dto);
+  }
+
+  @Post('login')
+  async login(
+    @Body() { email, password }: { email: string; password: string },
+  ) {
+    const user = await this.authService.validateUser(email, password);
+    return this.authService.login(user);
+  }
+
+  @Post('logout')
+  logout() {
+    return this.authService.logout();
+  }
+
+  // Example of a protected route
+  @UseGuards(JwtAuthGuard)
+  @Get('profile')
+  getProfile(@Request() req: { user: RegisterUserEntity }): RegisterUserEntity {
+    console.log('profile info');
+    return req.user; // comes from JwtStrategy.validate()
+  }
+
+  @Post('forgot-password')
+  forgotPassword(@Body() dto: ForgotPasswordDto) {
+    return this.authService.forgotPassword(dto);
+  }
+
+  @Post('reset-password')
+  resetPassword(@Body() dto: ResetPasswordDto) {
+    return this.authService.resetPassword(dto);
   }
 }
