@@ -22,7 +22,10 @@ import { UserRole } from './enums';
 import { Roles } from './roles.decorator';
 import { ForgotPasswordDto } from './dto/forget-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
+import { LoginDto } from './dto/login.dto';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
+@ApiTags('auth')
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
@@ -75,14 +78,14 @@ export class AuthController {
 
   @Post()
   addUser(@Body() dto: RegisterUserDto): Promise<RegisterUserEntity> {
+    console.log('register', dto);
     return this.authService.createUser(dto);
   }
 
   @Post('login')
-  async login(
-    @Body() { email, password }: { email: string; password: string },
-  ) {
-    const user = await this.authService.validateUser(email, password);
+  async login(@Body() dto: LoginDto) {
+    console.log('login', dto);
+    const user = await this.authService.validateUser(dto.email, dto.password);
     return this.authService.login(user);
   }
 
@@ -94,6 +97,7 @@ export class AuthController {
   // Example of a protected route
   @UseGuards(JwtAuthGuard)
   @Get('profile')
+  @ApiBearerAuth() // 👈 tells Swagger this needs a JWT token
   getProfile(@Request() req: { user: RegisterUserEntity }): RegisterUserEntity {
     console.log('profile info');
     return req.user; // comes from JwtStrategy.validate()

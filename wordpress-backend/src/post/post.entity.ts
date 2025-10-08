@@ -1,213 +1,77 @@
-// import {
-//   Entity,
-//   PrimaryGeneratedColumn,
-//   Column,
-//   ManyToOne,
-//   CreateDateColumn,
-//   UpdateDateColumn,
-// } from 'typeorm';
-// import { User } from '../user/user.entity';
-
-// @Entity()
-// export class Post {
-//   @PrimaryGeneratedColumn()
-//   id: number;
-
-//   @Column()
-//   title: string;
-
-//   @Column({ unique: true })
-//   url: string;
-
-//   @Column()
-//   cover_image: string;
-
-//   @Column('text')
-//   description: string;
-
-//   @Column({ nullable: true })
-//   excerpt?: string;
-
-//   @Column({ nullable: true })
-//   google_ads_config?: string;
-
-//   @Column({
-//     type: 'enum',
-//     enum: ['DRAFT', 'PUBLISHED'],
-//     default: 'DRAFT',
-//   })
-//   status: 'DRAFT' | 'PUBLISHED';
-
-//   @CreateDateColumn()
-//   created_at: Date;
-
-//   @UpdateDateColumn()
-//   updated_at: Date;
-
-//   @Column({ nullable: true })
-//   publish_time?: Date;
-
-//   @ManyToOne(() => User)
-//   created_by: User;
-
-//   @ManyToOne(() => User)
-//   updated_by: User;
-
-//   // SEO Fields
-//   @Column({ nullable: true })
-//   page_title?: string;
-
-//   @Column({ nullable: true })
-//   page_description?: string;
-
-//   @Column({ nullable: true })
-//   page_canonical_url?: string;
-
-//   @Column({ nullable: true })
-//   keywords?: string;
-
-//   @Column({ nullable: true })
-//   page_og_title?: string;
-
-//   @Column({ nullable: true })
-//   page_og_description?: string;
-
-//   @Column({ nullable: true })
-//   page_og_url?: string;
-
-//   @Column({ nullable: true })
-//   twitter_title?: string;
-
-//   @Column({ nullable: true })
-//   twitter_description?: string;
-
-//   @Column({ nullable: true })
-//   twitter_image?: string;
-
-//   @Column({ nullable: true })
-//   twitter_image_alt?: string;
-
-//   @Column({ type: 'timestamp', nullable: true })
-//   article_modified_time?: Date;
-
-//   @Column({ type: 'timestamp', nullable: true })
-//   article_published_time?: Date;
-// }
-
-
-
-
-
-// import {
-//   Entity,
-//   PrimaryGeneratedColumn,
-//   Column,
-//   CreateDateColumn,
-//   UpdateDateColumn,
-// } from 'typeorm';
-
-// @Entity()
-// export class Post {
-//   @PrimaryGeneratedColumn()
-//   id: number;
-
-//   @Column()
-//   post_title: string;
-
-//   @Column({ unique: true })
-//   post_url: string;
-
-//   @Column({ nullable: true })
-//   post_cover_image: string;
-
-//   @Column('text')
-//   description: string;
-
-//   @Column({ nullable: true })
-//   excerpt: string;
-
-//   @Column('jsonb', { nullable: true })
-//   google_ads: Record<string, any>;
-
-//   @Column()
-//   created_by: number;
-
-//   @Column()
-//   updated_by: number;
-
-//   @Column({ type: 'timestamp', nullable: true })
-//   publish_time: Date;
-
-//   @Column({ default: 'draft' })
-//   status: 'draft' | 'publish';
-
-//   @Column('jsonb', { nullable: true })
-//   seo: Record<string, any>;
-
-//   @CreateDateColumn()
-//   created_at: Date;
-
-//   @UpdateDateColumn()
-//   updated_at: Date;
-// }
-
-
-
 import {
   Entity,
   PrimaryGeneratedColumn,
   Column,
+  ManyToOne,
   CreateDateColumn,
   UpdateDateColumn,
-  ManyToOne,
+  JoinColumn,
 } from 'typeorm';
-import { User } from '../user/user.entity';
 
-@Entity()
+import { RegisterUserEntity } from 'src/auth/auth.entity';
+
+@Entity('posts')
 export class Post {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-  @Column()
-  post_title: string;
+  @Column({ type: 'varchar', length: 255 })
+  title: string;
 
-  @Column({ unique: true })
-  post_url: string;
+  @Column({ type: 'varchar', length: 255, unique: true })
+  url: string;
 
-  @Column({ nullable: true })
-  post_cover_image: string;
+  @Column({ type: 'text', nullable: true })
+  featuredImage?: string;
 
-  @Column('text')
-  description: string;
+  @Column({ type: 'text' })
+  content: string;
 
-  @Column({ nullable: true })
+  @Column({ type: 'text', nullable: true })
   excerpt: string;
 
-  @Column('jsonb', { nullable: true })
-  google_ads: Record<string, any>;
+  @ManyToOne(() => RegisterUserEntity, (user) => user.posts, {
+    eager: true,
+  })
+  @JoinColumn({ name: 'user_id' })
+  author: RegisterUserEntity;
 
-  @Column()
-  created_by: number;
+  @Column({ type: 'varchar', length: 50, default: 'Draft' })
+  status: 'Published' | 'Draft';
 
-  @Column()
-  updated_by: number;
+  @Column('text', { array: true, default: [] })
+  tags: string[];
+
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  category?: string;
+
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  slug?: string;
+
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  metaTitle?: string;
+
+  @Column({ type: 'text', nullable: true })
+  metaDescription?: string;
+
+  @Column('text', { array: true, default: [] })
+  keywords?: string[];
+
+  @Column({ type: 'int', nullable: true })
+  readingTime?: number;
+
+  @Column({ type: 'boolean', default: false })
+  isFeatured?: boolean;
 
   @Column({ type: 'timestamp', nullable: true })
-  publish_time: Date;
-
-  @Column({ default: 'draft' })
-  status: 'draft' | 'publish';
-
-  @Column('jsonb', { nullable: true })
-  seo: Record<string, any>;
-
-  @CreateDateColumn()
-  created_at: Date;
+  publishDate?: Date;
 
   @UpdateDateColumn()
-  updated_at: Date;
+  lastUpdated: Date;
 
-  // ✅ Add relation to User
-  @ManyToOne(() => User, (user) => user.posts)
-  author: User;
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @Column({ type: 'int', default: 0 })
+  viewCount: number;
 }

@@ -5,9 +5,11 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   DeleteDateColumn,
+  OneToMany,
 } from 'typeorm';
 import { UserRole, UserStatus } from './enums';
 import { Exclude } from 'class-transformer';
+import { Post } from '../post/post.entity';
 
 @Entity()
 export class RegisterUserEntity {
@@ -49,4 +51,8 @@ export class RegisterUserEntity {
 
   @DeleteDateColumn()
   deleted_at?: Date; // null until deleted
+
+  // ✅ Relation
+  @OneToMany(() => Post, (post) => post.author)
+  posts: Post[];
 }

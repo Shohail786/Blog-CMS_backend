@@ -1,254 +1,150 @@
-// import { Controller, Get, Post, Body, Param } from '@nestjs/common';
-// import { PostService } from './post.service';
-// import { CreatePostDto } from './dto/create-post.dto';
-// import { Post as PostEntity } from './post.entity';
-
-// @Controller('posts')
-// export class PostController {
-//   constructor(private readonly postService: PostService) {}
-
-//   @Get()
-//   getAll(): Promise<PostEntity[]> {
-//     return this.postService.findAll();
-//   }
-
-//   @Get(':id')
-//   getOne(@Param('id') id: number): Promise<PostEntity> {
-//     return this.postService.findOne(+id);
-//   }
-
-//   @Post()
-//   create(@Body() dto: CreatePostDto): Promise<PostEntity> {
-//     return this.postService.create(dto);
-//   }
-// }
-
-
-
-
-// import {
-//   Controller,
-//   Get,
-//   Post,
-//   Body,
-//   Param,
-//   Put,
-//   ParseIntPipe,
-// } from '@nestjs/common';
-// import { PostService } from './post.service';
-// import { CreatePostDto } from './dto/create-post.dto';
-// import { UpdatePostDto } from './dto/update-post.dto';
-
-// @Controller('api/posts')
-// export class PostController {
-//   constructor(private readonly postService: PostService) {}
-
-//   // Mock user id for demo
-//   private getUserId() {
-//     return 101;
-//   }
-
-//   @Post()
-//   create(@Body() createPostDto: CreatePostDto) {
-//     const userId = this.getUserId();
-//     return this.postService.create(createPostDto, userId);
-//   }
-
-//   @Get()
-//   findAll() {
-//     return this.postService.findAll();
-//   }
-
-//   @Get(':id')
-//   findOne(@Param('id', ParseIntPipe) id: number) {
-//     return this.postService.findOne(id);
-//   }
-
-//   @Put(':id')
-//   update(
-//     @Param('id', ParseIntPipe) id: number,
-//     @Body() updatePostDto: UpdatePostDto,
-//   ) {
-//     const userId = this.getUserId();
-//     return this.postService.update(id, updatePostDto, userId);
-//   }
-// }
-
-
-
-// import {
-//   Controller,
-//   Get,
-//   Post,
-//   Body,
-//   Param,
-//   Put,
-//   ParseIntPipe,
-//   UploadedFile,
-//   UseInterceptors,
-// } from '@nestjs/common';
-// import { FileInterceptor } from '@nestjs/platform-express';
-// import { diskStorage } from 'multer';
-// import { extname } from 'path';
-// import type { Express } from 'express';
-
-// import { PostService } from './post.service';
-// import { CreatePostDto } from './dto/create-post.dto';
-// import { UpdatePostDto } from './dto/update-post.dto';
-
-// const storage = diskStorage({
-//   destination: './uploads', // Make sure this folder exists
-//   filename: (req, file, cb) => {
-//     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-//     const fileExtName = extname(file.originalname);
-//     cb(null, `${uniqueSuffix}${fileExtName}`);
-//   },
-// });
-
-// const imageFileFilter = (req: any, file: any, cb: any) => {
-//   if (!file.mimetype.match(/^image\/(jpg|jpeg|png|gif)$/)) {
-//     return cb(new Error('Only image files are allowed!'), false);
-//   }
-//   cb(null, true);
-// };
-
-// @Controller('api/posts')
-// export class PostController {
-//   constructor(private readonly postService: PostService) {}
-
-//   // Mock user ID for now
-//   private getUserId(): number {
-//     return 101;
-//   }
-
-//   @Post()
-//   @UseInterceptors(
-//     FileInterceptor('post_cover_image', {
-//       storage,
-//       limits: { fileSize: 5 * 1024 * 1024 }, // Max file size: 5MB
-//       fileFilter: imageFileFilter,
-//     }),
-//   )
-//   async create(
-//     @UploadedFile() file: Express.Multer.File
-
-//     // @UploadedFile() file: Express.Multer.File,
-//     @Body() createPostDto: CreatePostDto,
-//   ) {
-//     const userId = this.getUserId();
-
-//     if (file) {
-//       createPostDto.post_cover_image = `/uploads/${file.filename}`; // return accessible path
-//     }
-
-//     return this.postService.create(createPostDto, userId);
-//   }
-
-//   @Get()
-//   findAll() {
-//     return this.postService.findAll();
-//   }
-
-//   @Get(':id')
-//   findOne(@Param('id', ParseIntPipe) id: number) {
-//     return this.postService.findOne(id);
-//   }
-
-//   @Put(':id')
-//   update(
-//     @Param('id', ParseIntPipe) id: number,
-//     @Body() updatePostDto: UpdatePostDto,
-//   ) {
-//     const userId = this.getUserId();
-//     return this.postService.update(id, updatePostDto, userId);
-//   }
-// }
-
-
-
-
 import {
   Controller,
   Get,
   Post,
+  Put,
+  Delete,
   Body,
   Param,
-  Put,
-  ParseIntPipe,
-  UploadedFile,
+  Request,
+  UseGuards,
   UseInterceptors,
+  UploadedFile,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
-import { extname } from 'path';
-import type { Express } from 'express'; // ✅ correct import
-
 import { PostService } from './post.service';
 import { CreatePostDto } from './dto/create-post.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
+import { storage, imageFileFilter } from '../utils/file-upload.utils';
+import { JwtAuthGuard } from 'src/auth/jwt.guard';
+import { RegisterUserEntity } from 'src/auth/auth.entity';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiConsumes,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 
-const storage = diskStorage({
-  destination: './uploads', // Make sure this folder exists
-  filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-    const fileExtName = extname(file.originalname);
-    cb(null, `${uniqueSuffix}${fileExtName}`);
-  },
-});
-
-const imageFileFilter = (req: any, file: any, cb: any) => {
-  if (!file.mimetype.match(/^image\/(jpg|jpeg|png|gif)$/)) {
-    return cb(new Error('Only image files are allowed!'), false);
-  }
-  cb(null, true);
-};
-
+// ✅ Blog Post controller
+@ApiTags('Posts')
+@ApiBearerAuth() // 🔑 Adds "Authorize" button in Swagger
 @Controller('api/posts')
 export class PostController {
   constructor(private readonly postService: PostService) {}
 
-  // Mock user ID for now
-  private getUserId(): number {
-    return 101;
-  }
-
-  @Post()
+  // ✅ Create post (only logged-in user can create)
+  @UseGuards(JwtAuthGuard)
+  @Post('blog')
+  @ApiOperation({ summary: 'Create a new blog post' })
+  @ApiConsumes('multipart/form-data') // 👈 Important for file upload
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        title: { type: 'string', example: 'The Future of AI in Healthcare' },
+        url: { type: 'string', example: 'future-of-ai-in-healthcare' },
+        content: {
+          type: 'string',
+          example: 'Artificial Intelligence is transforming healthcare...',
+        },
+        excerpt: {
+          type: 'string',
+          example: 'AI is changing the future of healthcare...',
+        },
+        category: { type: 'string', example: 'HealthTech' },
+        tags: {
+          type: 'array',
+          items: { type: 'string' },
+          example: ['ai', 'healthcare', 'technology'],
+        },
+        publishDate: {
+          type: 'string',
+          format: 'date-time',
+          example: '2025-10-10T12:00:00Z',
+        },
+        status: {
+          type: 'string',
+          enum: ['Draft', 'Published'],
+          example: 'Draft',
+        },
+        metaTitle: { type: 'string', example: 'AI in Healthcare' },
+        metaDescription: {
+          type: 'string',
+          example: 'Explore how AI is revolutionizing healthcare',
+        },
+        keywords: {
+          type: 'array',
+          items: { type: 'string' },
+          example: ['AI', 'Healthcare', 'Future'],
+        },
+        featuredImage: {
+          type: 'string',
+          format: 'binary',
+          description: 'Upload blog cover image',
+        },
+      },
+      required: ['title', 'url', 'content'],
+    },
+  })
   @UseInterceptors(
-    FileInterceptor('post_cover_image', {
+    FileInterceptor('featuredImage', {
       storage,
-      limits: { fileSize: 5 * 1024 * 1024 }, // Max file size: 5MB
+      limits: { fileSize: 5 * 1024 * 1024 },
       fileFilter: imageFileFilter,
     }),
   )
   async create(
-    @UploadedFile() file: Express.Multer.File, // ✅ add comma here
+    @UploadedFile() file: Express.Multer.File,
     @Body() createPostDto: CreatePostDto,
+    @Request() req: { user: RegisterUserEntity }, // ✅ logged-in user from JWT
   ) {
-    const userId = this.getUserId();
-
     if (file) {
-      createPostDto.post_cover_image = `/uploads/${file.filename}`; // accessible path
+      createPostDto.featuredImage = `/uploads/${file.filename}`;
     }
-
-    return this.postService.create(createPostDto, userId);
+    return this.postService.create(createPostDto, req.user);
   }
 
-  @Get()
+  // ✅ Public - fetch all posts
+  @Get('blog')
   findAll() {
     return this.postService.findAll();
   }
 
-  @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number) {
+  // ✅ Public - fetch single post
+  @Get('blog/:id')
+  findOne(@Param('id', ParseUUIDPipe) id: string) {
+    console.log('id of blog: ', id);
     return this.postService.findOne(id);
   }
 
-  @Put(':id')
+  // ✅ Update post (only if logged-in user is the author)
+  @UseGuards(JwtAuthGuard)
+  @Put('blog/:id')
   update(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() updatePostDto: UpdatePostDto,
+    @Request() req: { user: RegisterUserEntity },
   ) {
-    const userId = this.getUserId();
-    return this.postService.update(id, updatePostDto, userId);
+    return this.postService.update(id, updatePostDto, req.user);
+  }
+
+  // ✅ Delete post (only if logged-in user is the author)
+  @UseGuards(JwtAuthGuard)
+  @Delete('blog/:id')
+  remove(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Request() req: { user: RegisterUserEntity },
+  ) {
+    return this.postService.remove(id, req.user);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('my')
+  @ApiBearerAuth()
+  async getMyPosts(@Request() req: { user: RegisterUserEntity }) {
+    const userId = req.user.id;
+    return this.postService.getPostsByUser(userId);
   }
 }

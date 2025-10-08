@@ -51,6 +51,8 @@ export class AuthService {
 
     user.password = await bcrypt.hash(dto.password, salt);
 
+    console.log('user service saving: ', user);
+
     return this.userRepo.save(user);
   }
 
