@@ -16,7 +16,8 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { PostService } from './post.service';
 import { CreatePostDto } from './dto/create-post.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
-import { storage, imageFileFilter } from '../utils/file-upload.utils';
+import { imageFileFilter } from '../utils/file-upload.utils';
+import { FileUploadService } from '../utils/file-upload.service';
 import { JwtAuthGuard } from 'src/auth/jwt.guard';
 import { RegisterUserEntity } from 'src/auth/auth.entity';
 import {
@@ -32,7 +33,10 @@ import {
 @ApiBearerAuth() // 🔑 Adds "Authorize" button in Swagger
 @Controller('api/posts')
 export class PostController {
-  constructor(private readonly postService: PostService) {}
+  constructor(
+    private readonly postService: PostService,
+    private readonly fileUploadService: FileUploadService,
+  ) {}
 
   // ✅ Create post (only logged-in user can create)
   @UseGuards(JwtAuthGuard)
@@ -90,7 +94,6 @@ export class PostController {
   })
   @UseInterceptors(
     FileInterceptor('featuredImage', {
-      storage,
       limits: { fileSize: 5 * 1024 * 1024 },
       fileFilter: imageFileFilter,
     }),
@@ -98,13 +101,33 @@ export class PostController {
   async create(
     @UploadedFile() file: Express.Multer.File,
     @Body() createPostDto: CreatePostDto,
-    @Request() req: { user: RegisterUserEntity }, // ✅ logged-in user from JWT
+    @Request() req: { user: RegisterUserEntity },
   ) {
     if (file) {
-      createPostDto.featuredImage = `/uploads/${file.filename}`;
+      const s3Url = await this.fileUploadService.uploadToS3(file);
+      createPostDto.featuredImage = s3Url;
     }
+
     return this.postService.create(createPostDto, req.user);
   }
+
+  // @UseInterceptors(
+  //   FileInterceptor('featuredImage', {
+  //     storage,
+  //     limits: { fileSize: 5 * 1024 * 1024 },
+  //     fileFilter: imageFileFilter,
+  //   }),
+  // )
+  // async create(
+  //   @UploadedFile() file: Express.Multer.File,
+  //   @Body() createPostDto: CreatePostDto,
+  //   @Request() req: { user: RegisterUserEntity }, // ✅ logged-in user from JWT
+  // ) {
+  //   if (file) {
+  //     createPostDto.featuredImage = `/uploads/${file.filename}`;
+  //   }
+  //   return this.postService.create(createPostDto, req.user);
+  // }
 
   // ✅ Public - fetch all posts
   @Get('blog')

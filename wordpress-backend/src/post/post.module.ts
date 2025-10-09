@@ -4,11 +4,12 @@ import { PostService } from './post.service';
 import { PostController } from './post.controller';
 import { Post } from './post.entity';
 import { User } from 'src/user/user.entity';
+import { FileUploadService } from '../utils/file-upload.service';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Post, User])],
   controllers: [PostController],
-  providers: [PostService],
+  providers: [PostService, FileUploadService],
   exports: [PostService], // useful if another module needs PostService
 })
 export class PostModule {}
