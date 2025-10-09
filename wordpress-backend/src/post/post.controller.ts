@@ -11,6 +11,7 @@ import {
   UseInterceptors,
   UploadedFile,
   ParseUUIDPipe,
+  BadRequestException,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { PostService } from './post.service';
@@ -145,13 +146,52 @@ export class PostController {
   // ✅ Update post (only if logged-in user is the author)
   @UseGuards(JwtAuthGuard)
   @Put('blog/:id')
-  update(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Body() updatePostDto: UpdatePostDto,
+  @UseInterceptors(FileInterceptor('featuredImage'))
+  async updateBlog(
+    @Param('id') id: string,
+    @UploadedFile() file: Express.Multer.File,
+    @Body() body: any,
     @Request() req: { user: RegisterUserEntity },
   ) {
-    return this.postService.update(id, updatePostDto, req.user);
+    try {
+      let updatePostDto: UpdatePostDto;
+
+      // ✅ 1️⃣ Handle FormData (multipart/form-data)
+      if (typeof body === 'object' && !(body instanceof Buffer)) {
+        updatePostDto = body as UpdatePostDto;
+      }
+      // ✅ 2️⃣ Handle JSON (application/json)
+      else if (typeof body === 'string') {
+        updatePostDto = JSON.parse(body) as UpdatePostDto;
+      } else {
+        throw new BadRequestException('Invalid request body');
+      }
+
+      // ✅ 3️⃣ Handle optional image file (upload to S3 if exists)
+      if (file) {
+        const imageUrl = await this.fileUploadService.uploadToS3(file);
+        updatePostDto.featuredImage = imageUrl;
+      }
+      console.log('body: ', body);
+      console.log('controller formContent: ', updatePostDto);
+      return this.postService.update(id, updatePostDto, req.user);
+    } catch (err) {
+      console.error('Update blog error:', err);
+      throw new BadRequestException('Failed to update blog');
+    }
   }
+
+  // @UseGuards(JwtAuthGuard)
+  // @Put('blog/:id')
+  // update(
+  //   @Param('id', ParseUUIDPipe) id: string,
+  //   @Body() updatePostDto: UpdatePostDto,
+  //   @Request() req: { user: RegisterUserEntity },
+  // ) {
+  //   console.log('blog to update: ', id);
+  //   console.log('controller formContent: ', updatePostDto);
+  //   return this.postService.update(id, updatePostDto, req.user);
+  // }
 
   // ✅ Delete post (only if logged-in user is the author)
   @UseGuards(JwtAuthGuard)

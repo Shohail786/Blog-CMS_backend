@@ -22,10 +22,28 @@ export class PostService {
     createPostDto: CreatePostDto,
     user: RegisterUserEntity,
   ): Promise<Post> {
+    console.log('createPostDto: ', createPostDto);
+    const { tags, keywords, ...rest } = createPostDto;
+    // Convert comma-separated string into array
+    const tagsArray =
+      typeof tags === 'string'
+        ? (tags as string).split(',').map((t) => t.trim())
+        : tags;
+    const keywordsArray =
+      typeof keywords === 'string'
+        ? (keywords as string).split(',').map((k) => k.trim())
+        : keywords;
     const post = this.postRepository.create({
-      ...createPostDto,
+      ...rest,
+      tags: tagsArray || [],
+      keywords: keywordsArray || [],
       author: user, // ✅ link post to logged-in user
     });
+
+    // const post = this.postRepository.create({
+    //   ...createPostDto,
+    //   author: user, // ✅ link post to logged-in user
+    // });
     try {
       return await this.postRepository.save(post);
     } catch (err) {
@@ -56,10 +74,23 @@ export class PostService {
     user: RegisterUserEntity,
   ): Promise<Post> {
     const post = await this.findOne(id);
+    console.log('post to update: ', post);
+    console.log(' updating the post: ', updatePostDto);
     if (post.author.id !== user.id) {
       throw new UnauthorizedException('You can only update your own posts');
     }
-    Object.assign(post, updatePostDto);
+    const { tags, ...rest } = updatePostDto;
+
+    // Convert comma-separated string into array
+    const tagsArray =
+      typeof tags === 'string'
+        ? (tags as string).split(',').map((t) => t.trim())
+        : tags;
+
+    // Then save
+    post.tags = tagsArray || [];
+
+    Object.assign(post, rest);
     return this.postRepository.save(post);
   }
 

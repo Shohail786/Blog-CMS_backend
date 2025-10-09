@@ -100,11 +100,13 @@ export class CreatePostDto {
 
   @ApiPropertyOptional({ example: 5 })
   @IsOptional()
+  @Transform(({ value }) => parseInt(String(value), 10))
   @IsInt()
   readingTime?: number;
 
   @ApiPropertyOptional({ example: true })
   @IsOptional()
+  @Transform(({ value }) => value === 'true' || value === true)
   @IsBoolean()
   isFeatured?: boolean;
 
