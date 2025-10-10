@@ -56,7 +56,7 @@ import { ConfigModule } from '@nestjs/config';
     TypeOrmModule.forRoot({
       type: 'postgres',
       host: `${process.env.DB_HOST}`,
-      port: 5432,
+      port: parseInt(`${process.env.DB_PORT}`),
       username: `${process.env.DB_USERNAME}`, // your DB username
       password: `${process.env.DB_PASSWORD}`, // your DB password
       database: `${process.env.DB_NAME}`, // DB name
