@@ -36,5 +36,5 @@ pnpm install
 pnpm run build
 
 ### run the production server
-pnpm run start
+pnpm run start --port 3000
 
