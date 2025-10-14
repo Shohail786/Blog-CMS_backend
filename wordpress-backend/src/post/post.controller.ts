@@ -139,7 +139,7 @@ export class PostController {
   // ✅ Public - fetch single post
   @Get('blog/:id')
   findOne(@Param('id', ParseUUIDPipe) id: string) {
-    console.log('id of blog: ', id);
+    // console.log('id of blog: ', id);
     return this.postService.findOne(id);
   }
 
@@ -172,8 +172,8 @@ export class PostController {
         const imageUrl = await this.fileUploadService.uploadToS3(file);
         updatePostDto.featuredImage = imageUrl;
       }
-      console.log('body: ', body);
-      console.log('controller formContent: ', updatePostDto);
+      // console.log('body: ', body);
+      // console.log('controller formContent: ', updatePostDto);
       return this.postService.update(id, updatePostDto, req.user);
     } catch (err) {
       console.error('Update blog error:', err);
@@ -209,5 +209,26 @@ export class PostController {
   async getMyPosts(@Request() req: { user: RegisterUserEntity }) {
     const userId = req.user.id;
     return this.postService.getPostsByUser(userId);
+  }
+
+  @Post('upload-image')
+  @UseInterceptors(FileInterceptor('file')) // 'file' is the FormData key from CKEditor
+  async uploadEditorImage(@UploadedFile() file: Express.Multer.File) {
+    try {
+      if (!file) {
+        throw new BadRequestException('No file uploaded');
+      }
+      // console.log('Received file:', file);
+
+      // Upload the file to S3 using your existing service
+      const imageUrl = await this.fileUploadService.uploadToS3(file);
+      // console.log('Image uploaded to S3:', imageUrl);
+
+      // Return the URL in CKEditor format
+      return { url: imageUrl };
+    } catch (err) {
+      console.error('Editor image upload failed:', err);
+      throw new BadRequestException('Failed to upload image');
+    }
   }
 }

@@ -14,8 +14,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     @InjectRepository(RegisterUserEntity)
     private readonly userRepository: Repository<RegisterUserEntity>,
   ) {
-    console.log('jwt strategy');
-    console.log(configService.get<string>('JWT_SECRET'));
+    // console.log('jwt strategy');
+    // console.log(configService.get<string>('JWT_SECRET'));
     const options: StrategyOptions = {
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       secretOrKey:
@@ -26,7 +26,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: { sub: string; email: string; role: string }) {
-    console.log('email jwt: ', payload.email);
+    // console.log('email jwt: ', payload.email);
     const user = await this.userRepository.findOne({
       where: { id: payload.sub },
     });

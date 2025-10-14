@@ -35,7 +35,7 @@ export class AuthService {
   }
 
   async findByEmail(email: string): Promise<RegisterUserEntity | null> {
-    console.log('find by email: ', email);
+    // console.log('find by email: ', email);
     return this.userRepo.findOne({ where: { email } });
   }
 
@@ -51,7 +51,7 @@ export class AuthService {
 
     user.password = await bcrypt.hash(dto.password, salt);
 
-    console.log('user service saving: ', user);
+    // console.log('user service saving: ', user);
 
     return this.userRepo.save(user);
   }

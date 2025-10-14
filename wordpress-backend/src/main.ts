@@ -6,7 +6,7 @@ import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const FRONTEND_URL = process.env.FRONTEND_URL;
-  console.log('FRONTEND_URL: ', FRONTEND_URL);
+  // console.log('FRONTEND_URL: ', FRONTEND_URL);
   // Load .env variables
   app.enableCors({
     origin: ['http://localhost:3001', 'http://localhost:3000', FRONTEND_URL],

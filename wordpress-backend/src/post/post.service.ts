@@ -22,7 +22,7 @@ export class PostService {
     createPostDto: CreatePostDto,
     user: RegisterUserEntity,
   ): Promise<Post> {
-    console.log('createPostDto: ', createPostDto);
+    // console.log('createPostDto: ', createPostDto);
     const { tags, keywords, ...rest } = createPostDto;
     // Convert comma-separated string into array
     const tagsArray =
@@ -74,8 +74,8 @@ export class PostService {
     user: RegisterUserEntity,
   ): Promise<Post> {
     const post = await this.findOne(id);
-    console.log('post to update: ', post);
-    console.log(' updating the post: ', updatePostDto);
+    // console.log('post to update: ', post);
+    // console.log(' updating the post: ', updatePostDto);
     if (post.author.id !== user.id) {
       throw new UnauthorizedException('You can only update your own posts');
     }

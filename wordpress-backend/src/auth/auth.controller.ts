@@ -39,7 +39,7 @@ export class AuthController {
   getUserByEmail(
     @Param('email') email: string,
   ): Promise<RegisterUserEntity | null> {
-    console.log('find by email Controller: ', email);
+    // console.log('find by email Controller: ', email);
     return this.authService.findByEmail(email);
   }
 
@@ -78,13 +78,13 @@ export class AuthController {
 
   @Post()
   addUser(@Body() dto: RegisterUserDto): Promise<RegisterUserEntity> {
-    console.log('register', dto);
+    // console.log('register', dto);
     return this.authService.createUser(dto);
   }
 
   @Post('login')
   async login(@Body() dto: LoginDto) {
-    console.log('login', dto);
+    // console.log('login', dto);
     const user = await this.authService.validateUser(dto.email, dto.password);
     return this.authService.login(user);
   }
@@ -99,7 +99,7 @@ export class AuthController {
   @Get('profile')
   @ApiBearerAuth() // 👈 tells Swagger this needs a JWT token
   getProfile(@Request() req: { user: RegisterUserEntity }): RegisterUserEntity {
-    console.log('profile info');
+    // console.log('profile info');
     return req.user; // comes from JwtStrategy.validate()
   }
 
