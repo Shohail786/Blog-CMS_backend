@@ -20,6 +20,13 @@ async function bootstrap() {
     .setDescription('API documentation')
     .setVersion('1.0')
     .addBearerAuth() // JWT auth in Swagger
+    .addServer('http://localhost:3000', 'Local Development')
+    .addServer(
+      'http://l0go4ko848skk40sk48s8s8g.91.99.133.237.sslip.io',
+      'Staging Server',
+    )
+    // .addServer(configService.get('SWAGGER_SERVER_PROD'), 'Production API')
+    // .addServer('http://l0go4ko848skk40sk48s8s8g.91.99.133.237.sslip.io')
     .build();
 
   const document = SwaggerModule.createDocument(app, config);

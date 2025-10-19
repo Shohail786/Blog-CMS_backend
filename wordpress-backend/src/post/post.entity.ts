@@ -24,6 +24,13 @@ export class Post {
   @Column({ type: 'text', nullable: true })
   featuredImage?: string;
 
+  // 🆕 Add new image metadata fields
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  featuredImageAlt?: string;
+
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  featuredImageCaption?: string;
+
   @Column({ type: 'text' })
   content: string;
 
@@ -51,13 +58,13 @@ export class Post {
   @Column({ type: 'varchar', length: 255, nullable: true })
   metaTitle?: string;
 
-  @Column({ type: 'text', nullable: true })
+  @Column({ type: 'varchar', length: 160, nullable: true })
   metaDescription?: string;
 
   @Column('text', { array: true, default: [] })
   keywords?: string[];
 
-  @Column({ type: 'int', nullable: true })
+  @Column({ type: 'int', default: 0 })
   readingTime?: number;
 
   @Column({ type: 'boolean', default: false })

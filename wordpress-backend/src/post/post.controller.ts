@@ -89,6 +89,17 @@ export class PostController {
           format: 'binary',
           description: 'Upload blog cover image',
         },
+        featuredImageAlt: {
+          type: 'string',
+          example: 'An illustrative image showing AI in healthcare',
+        },
+        featuredImageCaption: {
+          type: 'string',
+          example: 'AI transforming patient care',
+        },
+        viewCount: { type: 'integer', example: 0 },
+        readingTime: { type: 'integer', example: 5 },
+        isFeatured: { type: 'boolean', example: false },
       },
       required: ['title', 'url', 'content'],
     },

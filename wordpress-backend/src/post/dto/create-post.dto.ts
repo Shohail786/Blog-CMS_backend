@@ -44,6 +44,16 @@ export class CreatePostDto {
   @IsString()
   excerpt?: string;
 
+  @ApiPropertyOptional({ example: 'Image Alt' })
+  @IsString()
+  @IsOptional()
+  featuredImageAlt?: string;
+
+  @ApiPropertyOptional({ example: 'Image Caption' })
+  @IsString()
+  @IsOptional()
+  featuredImageCaption?: string;
+
   @ApiProperty({ enum: ['Published', 'Draft'], default: 'Draft' })
   @IsOptional()
   @IsEnum(['Published', 'Draft'])
