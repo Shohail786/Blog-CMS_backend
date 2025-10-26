@@ -3,12 +3,15 @@ import {
   PrimaryGeneratedColumn,
   Column,
   ManyToOne,
+  ManyToMany,
+  JoinTable,
   CreateDateColumn,
   UpdateDateColumn,
   JoinColumn,
 } from 'typeorm';
 
 import { RegisterUserEntity } from 'src/auth/auth.entity';
+import { Category } from 'src/category/category.entity';
 
 @Entity('posts')
 export class Post {
@@ -35,10 +38,11 @@ export class Post {
   content: string;
 
   @Column({ type: 'text', nullable: true })
-  excerpt: string;
+  excerpt?: string;
 
   @ManyToOne(() => RegisterUserEntity, (user) => user.posts, {
     eager: true,
+    onDelete: 'SET NULL',
   })
   @JoinColumn({ name: 'user_id' })
   author: RegisterUserEntity;
@@ -49,8 +53,20 @@ export class Post {
   @Column('text', { array: true, default: [] })
   tags: string[];
 
-  @Column({ type: 'varchar', length: 100, nullable: true })
-  category?: string;
+  // @Column({ type: 'varchar', length: 100, nullable: true })
+  // category?: string;
+  // ✅ Many-to-many relationship with categories
+
+  @ManyToMany(() => Category, (category) => category.posts, {
+    cascade: true,
+    eager: true,
+  })
+  @JoinTable({
+    name: 'post_categories',
+    joinColumn: { name: 'post_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'category_id', referencedColumnName: 'id' },
+  })
+  categories: Category[];
 
   @Column({ type: 'varchar', length: 255, nullable: true })
   slug?: string;

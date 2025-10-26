@@ -6,6 +6,7 @@ import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const FRONTEND_URL = process.env.FRONTEND_URL;
+  const BACKEND_URL = process.env.Backend_URL;
   // console.log('FRONTEND_URL: ', FRONTEND_URL);
   // Load .env variables
   app.enableCors({
@@ -20,7 +21,7 @@ async function bootstrap() {
     .setDescription('API documentation')
     .setVersion('1.0')
     .addBearerAuth() // JWT auth in Swagger
-    .addServer('http://localhost:3000', 'Local Development')
+    .addServer(BACKEND_URL || 'http://localhost:3000', 'Local Development')
     .addServer(
       'http://l0go4ko848skk40sk48s8s8g.91.99.133.237.sslip.io',
       'Staging Server',

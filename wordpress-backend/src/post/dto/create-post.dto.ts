@@ -10,6 +10,7 @@ import {
   IsDateString,
 } from 'class-validator';
 import { Transform } from 'class-transformer';
+import { Category } from 'src/category/category.entity';
 
 export class CreatePostDto {
   @ApiProperty({ example: 'The Future of AI in Healthcare' })
@@ -72,10 +73,41 @@ export class CreatePostDto {
   )
   tags: string[];
 
-  @ApiPropertyOptional({ example: 'HealthTech' })
+  // @ApiPropertyOptional({ example: 'HealthTech' })
+  // @IsOptional()
+  // @IsString()
+  // category?: string;
+
+  @ApiPropertyOptional({
+    example:
+      '[{"id":"3c8538b8-2857-4039-9d97-5a325dc9aeb9","name":"Tech"},{"id":"6a9ee505-4969-44c6-b5b7-7455ea3be084","name":"AI"}]',
+    type: 'string',
+    description: 'Categories JSON string (Swagger limitation)',
+  })
   @IsOptional()
-  @IsString()
-  category?: string;
+  @IsArray()
+  @Transform(({ value }: { value: any }) => {
+    try {
+      console.log('raw2 categories value in DTO: ', value);
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      const parsed = typeof value === 'string' ? JSON.parse(value) : value;
+      console.log('parsed categories in DTO: ', parsed);
+      console.log(
+        'is array: ',
+        Array.isArray(parsed),
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+        parsed.map((v) => Object.assign(new Category(), v)),
+      );
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      return Array.isArray(parsed)
+        ? // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+          parsed.map((v) => Object.assign(new Category(), v))
+        : [];
+    } catch {
+      return [];
+    }
+  })
+  categories?: Category[];
 
   @ApiPropertyOptional({ example: 'ai-healthcare' })
   @IsOptional()

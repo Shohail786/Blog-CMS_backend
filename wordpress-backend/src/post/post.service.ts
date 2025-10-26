@@ -5,17 +5,21 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, In } from 'typeorm';
 import { Post } from './post.entity';
 import { CreatePostDto } from './dto/create-post.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
 import { RegisterUserEntity } from 'src/auth/auth.entity';
+import { Category } from 'src/category/category.entity';
 
 @Injectable()
 export class PostService {
   constructor(
     @InjectRepository(Post)
     private postRepository: Repository<Post>,
+
+    @InjectRepository(Category)
+    private categoryRepository: Repository<Category>,
   ) {}
 
   async create(
@@ -23,7 +27,7 @@ export class PostService {
     user: RegisterUserEntity,
   ): Promise<Post> {
     // console.log('createPostDto: ', createPostDto);
-    const { tags, keywords, ...rest } = createPostDto;
+    const { tags, keywords, categories, ...rest } = createPostDto;
     // Convert comma-separated string into array
     const tagsArray =
       typeof tags === 'string'
@@ -33,11 +37,25 @@ export class PostService {
       typeof keywords === 'string'
         ? (keywords as string).split(',').map((k) => k.trim())
         : keywords;
+    // Normalize categories (accepts either IDs or objects)
+    let categoryEntities: Category[] = [];
+    console.log('categories: ', categories);
+    if (Array.isArray(categories) && categories.length > 0) {
+      const categoryIds = categories.map((cat) =>
+        typeof cat === 'string' ? cat : cat.id,
+      );
+
+      categoryEntities = await this.categoryRepository.findBy({
+        id: In(categoryIds),
+      });
+    }
+
     const post = this.postRepository.create({
       ...rest,
       tags: tagsArray || [],
       keywords: keywordsArray || [],
       author: user, // ✅ link post to logged-in user
+      categories: categoryEntities,
     });
 
     // const post = this.postRepository.create({
@@ -65,6 +83,7 @@ export class PostService {
     if (!post) {
       throw new NotFoundException(`Post with ID ${id} not found`);
     }
+    console.log('found post: ', post);
     return post;
   }
 
@@ -79,13 +98,39 @@ export class PostService {
     if (post.author.id !== user.id) {
       throw new UnauthorizedException('You can only update your own posts');
     }
-    const { tags, ...rest } = updatePostDto;
+    const { tags, categories, ...rest } = updatePostDto;
+    console.log('categories in update service: ', categories);
+    console.log('type of categories: ', typeof categories);
 
     // Convert comma-separated string into array
     const tagsArray =
       typeof tags === 'string'
         ? (tags as string).split(',').map((t) => t.trim())
         : tags;
+
+    let categoryEntities: Category[] = [];
+    let categoryArray: Category[] = [];
+
+    if (typeof categories === 'string') {
+      try {
+        categoryArray = JSON.parse(categories) as Category[];
+      } catch {
+        categoryArray = [];
+      }
+    } else if (Array.isArray(categories)) {
+      categoryArray = categories;
+    }
+
+    if (categoryArray.length > 0) {
+      const categoryIds = categoryArray.map((cat) =>
+        typeof cat === 'string' ? cat : cat.id,
+      );
+
+      categoryEntities = await this.categoryRepository.findBy({
+        id: In(categoryIds),
+      });
+    }
+    post.categories = categoryEntities;
 
     // Then save
     post.tags = tagsArray || [];

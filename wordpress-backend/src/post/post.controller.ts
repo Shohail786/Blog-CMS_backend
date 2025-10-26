@@ -58,7 +58,11 @@ export class PostController {
           type: 'string',
           example: 'AI is changing the future of healthcare...',
         },
-        category: { type: 'string', example: 'HealthTech' },
+        categories: {
+          type: 'string',
+          example:
+            '[{"id":"3c8538b8-2857-4039-9d97-5a325dc9aeb9","name":"Technology"},{"id":"6a9ee505-4969-44c6-b5b7-7455ea3be084","name":"Techn"}]',
+        },
         tags: {
           type: 'array',
           items: { type: 'string' },
@@ -115,6 +119,7 @@ export class PostController {
     @Body() createPostDto: CreatePostDto,
     @Request() req: { user: RegisterUserEntity },
   ) {
+    console.log('createPostDto in controller: ', createPostDto);
     if (file) {
       const s3Url = await this.fileUploadService.uploadToS3(file);
       createPostDto.featuredImage = s3Url;
@@ -166,6 +171,7 @@ export class PostController {
   ) {
     try {
       let updatePostDto: UpdatePostDto;
+      console.log('raw body in put controller: ', body);
 
       // ✅ 1️⃣ Handle FormData (multipart/form-data)
       if (typeof body === 'object' && !(body instanceof Buffer)) {
