@@ -56,4 +56,11 @@ export class CategoryService {
     const cat = await this.findOne(id);
     await this.repo.remove(cat);
   }
+
+  async findOneWithPosts(id: string) {
+    return this.repo.findOne({
+      where: { id },
+      relations: ['posts'], // eager-load posts from Post module
+    });
+  }
 }

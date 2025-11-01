@@ -41,6 +41,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './auth/auth.module';
 import { ConfigModule } from '@nestjs/config';
 import { CategoryModule } from './category/category.module';
+import { NavbarModule } from './navbar/navbar.module';
 
 // @Module({
 //   imports: [PostModule, UserModule],
@@ -90,6 +91,7 @@ import { CategoryModule } from './category/category.module';
     UserModule,
     AuthModule,
     CategoryModule,
+    NavbarModule,
   ],
 })
 export class AppModule {}

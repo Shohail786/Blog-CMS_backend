@@ -10,6 +10,6 @@ import { FileUploadService } from '../utils/file-upload.service';
   imports: [TypeOrmModule.forFeature([Category, Post])],
   providers: [CategoryService, FileUploadService],
   controllers: [CategoryController],
-  exports: [CategoryService],
+  exports: [CategoryService, TypeOrmModule],
 })
 export class CategoryModule {}
