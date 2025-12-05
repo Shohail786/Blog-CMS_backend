@@ -42,6 +42,7 @@ import { AuthModule } from './auth/auth.module';
 import { ConfigModule } from '@nestjs/config';
 import { CategoryModule } from './category/category.module';
 import { NavbarModule } from './navbar/navbar.module';
+import { HeroSectionModule } from './hero-section/hero-section.module';
 
 // @Module({
 //   imports: [PostModule, UserModule],
@@ -92,6 +93,7 @@ import { NavbarModule } from './navbar/navbar.module';
     AuthModule,
     CategoryModule,
     NavbarModule,
+    HeroSectionModule,
   ],
 })
 export class AppModule {}
